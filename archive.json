@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-24T09:29:45.681938+00:00",
+  "timestamp": "2026-11-29T06:54:50.742617+00:00",
   "repo": "lamps-wg/draft-composite-kem",
   "labels": [
     {
@@ -11817,9 +11817,9 @@
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
       "labels": [],
-      "body": "to make Corey's Infrared linter happy.\r\n\r\nTo test this, you can run the new `testvectors_to_pem.py` to extract all the certs from `testvectors.json` and stick them into PEM files, then either look at them in a usual cert viewer (OS, openssl, etc), or in Corey's tool:\r\n\r\nhttps://infrared.turbolightsolutions.com/certificates/",
+      "body": "to make Corey's Infrared linter happy (ie so that our CA + KEM EE certs comply with RFC 5280).\r\n\r\nTo test this, you can run the new `testvectors_to_pem.py` to extract all the certs from `testvectors.json` and stick them into PEM files, then either look at them in a usual cert viewer (OS, openssl, etc), or in Corey's tool:\r\n\r\nhttps://infrared.turbolightsolutions.com/certificates/",
       "createdAt": "2026-11-16T21:23:19Z",
-      "updatedAt": "2026-11-16T21:24:58Z",
+      "updatedAt": "2026-11-27T10:57:17Z",
       "baseRepository": "lamps-wg/draft-composite-kem",
       "baseRefName": "main",
       "baseRefOid": "efdc41b2136f334b5b43f3def92e396e4e6a13af",
@@ -11831,7 +11831,21 @@
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOKRPFO88AAAABah_pRw",
+          "commit": {
+            "abbreviatedOid": "aa63ff1"
+          },
+          "author": "janklaussner",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "looks good to me, builds from scratch, generates (PEM) certificates with AKI extension",
+          "createdAt": "2026-11-26T14:03:03Z",
+          "updatedAt": "2026-11-26T14:03:03Z",
+          "comments": []
+        }
+      ]
     },
     {
       "number": 279,
