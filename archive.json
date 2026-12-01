@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-29T06:54:50.742617+00:00",
+  "timestamp": "2026-12-01T15:33:32.359759+00:00",
   "repo": "lamps-wg/draft-composite-kem",
   "labels": [
     {
@@ -11819,7 +11819,7 @@
       "labels": [],
       "body": "to make Corey's Infrared linter happy (ie so that our CA + KEM EE certs comply with RFC 5280).\r\n\r\nTo test this, you can run the new `testvectors_to_pem.py` to extract all the certs from `testvectors.json` and stick them into PEM files, then either look at them in a usual cert viewer (OS, openssl, etc), or in Corey's tool:\r\n\r\nhttps://infrared.turbolightsolutions.com/certificates/",
       "createdAt": "2026-11-16T21:23:19Z",
-      "updatedAt": "2026-11-27T10:57:17Z",
+      "updatedAt": "2026-11-30T22:00:06Z",
       "baseRepository": "lamps-wg/draft-composite-kem",
       "baseRefName": "main",
       "baseRefOid": "efdc41b2136f334b5b43f3def92e396e4e6a13af",
@@ -11830,7 +11830,15 @@
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
-      "comments": [],
+      "comments": [
+        {
+          "author": "johngray-dev",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Looks good.  I ran all the tests through my composite kem implementation and they all passed. ",
+          "createdAt": "2026-11-30T21:57:21Z",
+          "updatedAt": "2026-11-30T21:57:21Z"
+        }
+      ],
       "reviews": [
         {
           "id": "PRR_kwDOKRPFO88AAAABah_pRw",
@@ -11843,6 +11851,19 @@
           "body": "looks good to me, builds from scratch, generates (PEM) certificates with AKI extension",
           "createdAt": "2026-11-26T14:03:03Z",
           "updatedAt": "2026-11-26T14:03:03Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOKRPFO88AAAABbNvn4g",
+          "commit": {
+            "abbreviatedOid": "aa63ff1"
+          },
+          "author": "johngray-dev",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "Looks good, tested against my implementation.  Worked fine",
+          "createdAt": "2026-11-30T22:00:06Z",
+          "updatedAt": "2026-11-30T22:00:06Z",
           "comments": []
         }
       ]
