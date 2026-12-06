@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-04T00:45:39.248332+00:00",
+  "timestamp": "2026-12-06T06:59:06.685494+00:00",
   "repo": "lamps-wg/draft-composite-kem",
   "labels": [
     {
@@ -4439,9 +4439,17 @@
       "labels": [],
       "body": "The following misuse was identified in a pinned snapshot of `lamps-wg/draft-composite-kem`. The observation is limited to that snapshot; the current branch, intended contract, reachability, and any existing fixes should be checked.\n\n- **Pinned source:** [src/generate_test_vectors.py#L468-L486](https://github.com/lamps-wg/draft-composite-kem/blob/9437c2c91f99f9bc07350f98e93d309a1bfe3698/src/generate_test_vectors.py#L468-L486)\n\n**Problem**  \nCompositeKEM.__init__ at lines 474-475 only calls super().__init__ and never creates per-instance ML-KEM or traditional components. Concrete subclasses instead assign mutable component objects as class attributes, for example MLKEM768_RSA2048_SHA3_256 at lines 606-609, with the same pattern through line 697. getNewInstanceByName returns new outer objects at lines 1099-1123, but Python attribute resolution still reaches those shared class-level components. keyGen and loadKeyPair at lines 477-486 mutate them. After one instance generates keys and encapsulates, generating or loading different keys in another same-class instance overwrites the shared state, so the first instance's decapsulation can fail or return a secret that no longer matches its encapsulation. The serial fixture-generation script does not itself demonstrate corrupted output; the supported case is ordinary same-class interleaving.\n\n**Suggested fix**  \nReplace mutable class-level component objects with component types or factories and instantiate fresh ML-KEM and traditional objects in CompositeKEM.__init__ for every self. Ensure keyGen, loadKeyPair, loadPK, encap and decap access only that instance's components. Add a two-instance interleaving test: encapsulate with the first, generate or load different keys in the second, and assert that the first still decapsulates its original ciphertext to the original shared secret.\n\n---\n\n*This issue was drafted with AI assistance.*\n",
       "createdAt": "2026-12-03T03:25:00Z",
-      "updatedAt": "2026-12-03T03:25:00Z",
+      "updatedAt": "2026-12-04T10:53:30Z",
       "closedAt": null,
-      "comments": []
+      "comments": [
+        {
+          "author": "ounsworth",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "Thank you for this issue.\n\nThat is a good observation that two instances of the same composite object would overwrite each other's members since I am using class-static members.\nThis python reference implementation was not intended to be production-quality python, but if you wanted to submit a PR, I would accept it.",
+          "createdAt": "2026-12-04T10:53:30Z",
+          "updatedAt": "2026-12-04T10:53:30Z"
+        }
+      ]
     }
   ],
   "pulls": [
@@ -11828,24 +11836,26 @@
       "id": "PR_kwDOKRPFO88AAAABPpxZxA",
       "title": "Adding AuthorityKeyIdentifier / SubjectKeyIdentifier",
       "url": "https://github.com/lamps-wg/draft-composite-kem/pull/278",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "ounsworth",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
       "labels": [],
       "body": "to make Corey's Infrared linter happy (ie so that our CA + KEM EE certs comply with RFC 5280).\r\n\r\nTo test this, you can run the new `testvectors_to_pem.py` to extract all the certs from `testvectors.json` and stick them into PEM files, then either look at them in a usual cert viewer (OS, openssl, etc), or in Corey's tool:\r\n\r\nhttps://infrared.turbolightsolutions.com/certificates/",
       "createdAt": "2026-11-16T21:23:19Z",
-      "updatedAt": "2026-11-30T22:00:06Z",
+      "updatedAt": "2026-12-04T10:49:32Z",
       "baseRepository": "lamps-wg/draft-composite-kem",
       "baseRefName": "main",
       "baseRefOid": "efdc41b2136f334b5b43f3def92e396e4e6a13af",
       "headRepository": "lamps-wg/draft-composite-kem",
       "headRefName": "mikeo/cacert_aki",
       "headRefOid": "aa63ff113dcc97963d052d4ab4b3f9b19250bf12",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-04T10:49:26Z",
+      "mergedAt": "2026-12-04T10:49:26Z",
+      "mergedBy": "ounsworth",
+      "mergeCommit": {
+        "oid": "17a8c023c586666f2e2fc9ab724f739a1dd2e936"
+      },
       "comments": [
         {
           "author": "johngray-dev",
