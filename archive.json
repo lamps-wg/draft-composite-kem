@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-06T06:59:06.685494+00:00",
+  "timestamp": "2026-12-08T10:39:08.687228+00:00",
   "repo": "lamps-wg/draft-composite-kem",
   "labels": [
     {
@@ -4439,7 +4439,7 @@
       "labels": [],
       "body": "The following misuse was identified in a pinned snapshot of `lamps-wg/draft-composite-kem`. The observation is limited to that snapshot; the current branch, intended contract, reachability, and any existing fixes should be checked.\n\n- **Pinned source:** [src/generate_test_vectors.py#L468-L486](https://github.com/lamps-wg/draft-composite-kem/blob/9437c2c91f99f9bc07350f98e93d309a1bfe3698/src/generate_test_vectors.py#L468-L486)\n\n**Problem**  \nCompositeKEM.__init__ at lines 474-475 only calls super().__init__ and never creates per-instance ML-KEM or traditional components. Concrete subclasses instead assign mutable component objects as class attributes, for example MLKEM768_RSA2048_SHA3_256 at lines 606-609, with the same pattern through line 697. getNewInstanceByName returns new outer objects at lines 1099-1123, but Python attribute resolution still reaches those shared class-level components. keyGen and loadKeyPair at lines 477-486 mutate them. After one instance generates keys and encapsulates, generating or loading different keys in another same-class instance overwrites the shared state, so the first instance's decapsulation can fail or return a secret that no longer matches its encapsulation. The serial fixture-generation script does not itself demonstrate corrupted output; the supported case is ordinary same-class interleaving.\n\n**Suggested fix**  \nReplace mutable class-level component objects with component types or factories and instantiate fresh ML-KEM and traditional objects in CompositeKEM.__init__ for every self. Ensure keyGen, loadKeyPair, loadPK, encap and decap access only that instance's components. Add a two-instance interleaving test: encapsulate with the first, generate or load different keys in the second, and assert that the first still decapsulates its original ciphertext to the original shared secret.\n\n---\n\n*This issue was drafted with AI assistance.*\n",
       "createdAt": "2026-12-03T03:25:00Z",
-      "updatedAt": "2026-12-04T10:53:30Z",
+      "updatedAt": "2026-12-07T05:47:52Z",
       "closedAt": null,
       "comments": [
         {
@@ -4448,6 +4448,13 @@
           "body": "Thank you for this issue.\n\nThat is a good observation that two instances of the same composite object would overwrite each other's members since I am using class-static members.\nThis python reference implementation was not intended to be production-quality python, but if you wanted to submit a PR, I would accept it.",
           "createdAt": "2026-12-04T10:53:30Z",
           "updatedAt": "2026-12-04T10:53:30Z"
+        },
+        {
+          "author": "jiliheng0123",
+          "authorAssociation": "NONE",
+          "body": "Thank you for confirming the issue and for being open to a PR. I implemented per-instance component isolation against `main` at `17a8c023c586666f2e2fc9ab724f739a1dd2e936` and ran focused and vector-compatibility checks.\n\nAll 12 concrete composite classes now declare component classes as `mlkem_class` and `tradkem_class`, rather than storing mutable component objects in `mlkem` and `tradkem` class attributes. `CompositeKEM.__init__` allocates fresh components for every outer instance:\n\n```python\nclass CompositeKEM(KEM):\n  mlkem_class: type[KEM]\n  tradkem_class: type[KEM]\n\n  def __init__(self):\n    super().__init__()\n    self.mlkem: KEM = self.mlkem_class()\n    self.tradkem: KEM = self.tradkem_class()\n```\n\nThe existing instance-facing methods remain unchanged: key generation/loading, encapsulation/decapsulation, serialization, and size calculations still operate on `self.mlkem` and `self.tradkem`.\n\nA new `src/test_composite_instance_isolation.py` covers:\n\n1. Every concrete `CompositeKEM` subclass: two outer instances must have distinct ML-KEM and traditional component objects of the declared types.\n2. A same-class `MLKEM768_X25519_SHA3_256` interleaving: after the first instance generates keys and encapsulates, the second generates different keys; the first instance's public/private keys must remain unchanged and its original ciphertext must still decapsulate to the original shared secret.\n3. Every record in the checked-in `testvectors.json`: the existing private key, certificate, ciphertext, and shared secret must still load, match, and decapsulate successfully.\n\nObserved results with Python 3.15.2 and the requirements installed in an isolated environment:\n\n- Before the change, the three-test module failed as expected: all 12 per-class isolation subtests failed, and the real same-class interleaving failed because the first instance's public key changed. The frozen-vector compatibility test passed.\n- After the change, **all 3 test methods passed**, including all per-class and frozen-vector subtests.\n- The complete vector generator also completed successfully in an isolated output directory. It generated **14 records** whose `tcId` sequence exactly matched the checked-in vectors, and produced the expected JSON, wrapped JSON, artifact ZIP, size-table, algorithm-parameter, and ASN.1 outputs. The generator's own per-algorithm decapsulation and size assertions remained active.\n\nVerification boundary: newly generated values are random, so I did not claim byte-for-byte equality with the frozen vectors. Compatibility was checked by decapsulating every frozen record and by comparing generated algorithm coverage/order while running the generator's internal assertions. I did not run unrelated interoperability suites or the Internet-Draft document build, and I have not created or submitted a PR.\n",
+          "createdAt": "2026-12-07T05:47:52Z",
+          "updatedAt": "2026-12-07T05:47:52Z"
         }
       ]
     }
